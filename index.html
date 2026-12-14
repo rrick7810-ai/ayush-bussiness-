@@ -1,0 +1,837 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050907">
+<title>NEXUS | Cyber Intelligence</title>
+<style>
+:root {
+  --bg:#050907;
+  --panel:#0a100e;
+  --panel2:#0d1511;
+  --line:#1b3025;
+  --green:#35f28a;
+  --green2:#a0ffc4;
+  --muted:#71877a;
+  --red:#ff626c;
+  --yellow:#f5c76c;
+  --text:#d5e8dc;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Consolas,"Courier New",monospace;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+ height:65px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 25px;background:#080e0b;position:sticky;top:0;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+ width:35px;height:35px;border:1px solid var(--green);
+ display:grid;place-items:center;color:var(--green);
+ font-size:19px;box-shadow:0 0 14px #35f22820;
+}
+.logo h1{font-size:17px;letter-spacing:3px;margin:0;color:#e6fff0}
+.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:4px}
+.status{font-size:10px;color:var(--green);letter-spacing:1px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 9px var(--green)}
+.layout{
+ max-width:1500px;margin:auto;padding:22px;
+ display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;
+}
+.sidebar,.panel{
+ background:var(--panel);border:1px solid var(--line);
+}
+.sidebar{padding:17px;height:fit-content}
+.section-label{
+ font-size:9px;color:#61796a;letter-spacing:2px;
+ margin:10px 0 12px;
+}
+.nav{
+ display:flex;align-items:center;gap:11px;width:100%;
+ background:transparent;border:1px solid transparent;
+ color:#8ca395;padding:12px 10px;text-align:left;
+ font-size:11px;margin:3px 0;transition:.2s;
+}
+.nav:hover,.nav.active{
+ background:#102019;border-color:#244a34;color:var(--green);
+}
+.nav span:first-child{width:17px;text-align:center}
+.sidebar-note{
+ border-top:1px solid var(--line);margin-top:25px;padding-top:15px;
+ font-size:9px;color:var(--muted);line-height:1.8;
+}
+.main{min-width:0}
+.page-head{
+ display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:18px;gap:10px;
+}
+.eyebrow{font-size:9px;color:var(--green);letter-spacing:2px}
+.page-head h2{font-size:21px;margin:7px 0 0;font-weight:500;color:#e7f8ec}
+.clock{font-size:11px;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.metric{
+ background:var(--panel);border:1px solid var(--line);padding:15px;min-width:0;
+}
+.metric small{font-size:9px;color:var(--muted);letter-spacing:1px}
+.metric strong{
+ display:block;font-size:17px;color:var(--green);
+ margin-top:13px;overflow-wrap:anywhere;font-weight:500;
+}
+.metric .sub{font-size:9px;color:var(--muted);margin-top:6px}
+.panel{padding:17px;margin-bottom:16px;min-width:0}
+.panel-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin-bottom:15px;
+}
+.panel-head h3{font-size:11px;letter-spacing:1.5px;margin:0;color:#d7e9dd;font-weight:500}
+.tag{font-size:9px;color:var(--green);border:1px solid #245b39;padding:5px 8px}
+.terminal{
+ background:#030705;border:1px solid #1d3828;
+ padding:15px;min-height:225px;max-height:340px;
+ overflow:auto;font-size:11px;line-height:1.8;
+}
+.line{white-space:pre-wrap;overflow-wrap:anywhere}
+.line.system{color:var(--muted)}
+.line.success{color:var(--green)}
+.line.error{color:var(--red)}
+.line.warning{color:var(--yellow)}
+.line.info{color:#b2c9ba}
+.prompt{color:var(--green)}
+.command-row{
+ display:flex;align-items:center;gap:8px;
+ background:#030705;border:1px solid #1d3828;
+ border-top:0;padding:12px;
+}
+.command-row span{color:var(--green);font-size:12px}
+.command-row input{
+ flex:1;min-width:0;background:transparent;border:0;outline:0;
+ color:#e6fff0;font-size:12px;
+}
+.command-row button,.action{
+ background:#10251a;color:var(--green);
+ border:1px solid #28583a;padding:9px 13px;font-size:10px;
+}
+.command-row button:hover,.action:hover{background:#193a26}
+.action:disabled{opacity:.5;cursor:wait}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.quick{
+ padding:13px 9px;text-align:left;background:#0b1510;
+ border:1px solid var(--line);color:#b7c9bd;font-size:10px;
+}
+.quick:hover{border-color:var(--green);color:var(--green)}
+.quick b{display:block;font-size:17px;color:var(--green);margin-bottom:8px;font-weight:400}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.result{
+ background:#080f0b;border:1px solid #182b20;padding:12px;min-width:0;
+}
+.result small{font-size:9px;color:var(--muted);display:block;margin-bottom:7px}
+.result strong{font-size:11px;overflow-wrap:anywhere;color:#cce4d3;font-weight:400}
+.result a{color:var(--green)}
+.table{width:100%;border-collapse:collapse;font-size:10px}
+.table td,.table th{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.table th{color:var(--muted);font-weight:400}
+.table td{color:#c5d8cb}
+.empty{font-size:10px;color:var(--muted);padding:14px 0}
+.tool-view{display:none}
+.tool-view.active{display:block}
+.field{
+ display:flex;gap:8px;margin-bottom:13px;
+}
+.field input{
+ flex:1;min-width:0;background:#030705;border:1px solid #294333;
+ color:var(--text);padding:12px;font-size:11px;outline:none;
+}
+.field input:focus{border-color:var(--green)}
+.field button{background:#143321;color:var(--green);border:1px solid #326b46;padding:0 17px;font-size:10px}
+pre.raw{
+ white-space:pre-wrap;overflow-wrap:anywhere;color:#b5d6c0;
+ font-size:10px;line-height:1.8;max-height:300px;overflow:auto;
+}
+.footer{
+ border-top:1px solid var(--line);padding:15px 22px;
+ color:#53675b;font-size:9px;display:flex;justify-content:space-between;gap:10px;
+}
+.toast{color:var(--yellow);font-size:10px;margin-top:8px}
+.hidden{display:none!important}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr;padding:12px}
+ .sidebar{display:flex;overflow-x:auto;gap:4px;padding:8px}
+ .section-label,.sidebar-note{display:none}
+ .nav{white-space:nowrap;width:auto;padding:10px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topbar{padding:0 13px}
+}
+@media(max-width:480px){
+ .page-head h2{font-size:17px}
+ .clock{font-size:9px}
+ .panel{padding:12px}
+ .results{grid-template-columns:1fr}
+ .field{flex-wrap:wrap}
+ .field button{padding:12px}
+ .footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="logo">
+  <div class="logo-icon">⌘</div>
+  <div><h1>NEXUS</h1><small>CYBER INTELLIGENCE SYSTEM</small></div>
+ </div>
+ <div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
+</header>
+
+<div class="layout">
+ <aside class="sidebar">
+  <div class="section-label">MAIN SYSTEM</div>
+  <button class="nav active" data-view="dashboard"><span>◈</span> Dashboard</button>
+  <button class="nav" data-view="terminal"><span>⌘</span> Command Terminal</button>
+  <div class="section-label">INTELLIGENCE</div>
+  <button class="nav" data-view="ip"><span>◎</span> IP Intelligence</button>
+  <button class="nav" data-view="dns"><span>⌁</span> DNS Intelligence</button>
+  <button class="nav" data-view="domain"><span>◉</span> Domain Analyzer</button>
+  <button class="nav" data-view="network"><span>⌗</span> Network Monitor</button>
+  <div class="section-label">SYSTEM</div>
+  <button class="nav" data-view="history"><span>◷</span> Investigation History</button>
+  <button class="nav" data-view="about"><span>ⓘ</span> System Information</button>
+  <div class="sidebar-note">
+   NEXUS CORE v1.0<br>
+   BROWSER-BASED INTELLIGENCE<br>
+   AUTHORIZED RESEARCH ONLY
+  </div>
+ </aside>
+
+ <main class="main">
+  <div class="page-head">
+   <div><div class="eyebrow">SECURITY OPERATIONS / OVERVIEW</div><h2 id="pageTitle">Command Center</h2></div>
+   <div class="clock"><div id="clock">--:--:--</div><div>LOCAL SYSTEM TIME</div></div>
+  </div>
+
+  <section id="dashboard" class="tool-view active">
+   <div class="grid">
+    <div class="metric"><small>PUBLIC IP ADDRESS</small><strong id="dashIP">LOADING</strong><div class="sub">External address</div></div>
+    <div class="metric"><small>NETWORK STATUS</small><strong id="dashStatus">CHECKING</strong><div class="sub">Browser connectivity</div></div>
+    <div class="metric"><small>LOCATION</small><strong id="dashLocation">UNKNOWN</strong><div class="sub">IP-based estimate</div></div>
+    <div class="metric"><small>INVESTIGATIONS</small><strong id="dashCount">0</strong><div class="sub">This browser session</div></div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head"><h3>COMMAND INTERFACE</h3><span class="tag">INTERACTIVE SHELL</span></div>
+    <div class="terminal" id="mainTerminal">
+     <div class="line success">NEXUS CYBER INTELLIGENCE TERMINAL [Version 1.0]</div>
+     <div class="line system">Initializing secure interface...</div>
+     <div class="line success">Core loaded. Type help to see available commands.</div>
+     <div class="line system">Use only on systems and information you are authorized to investigate.</div>
+    </div>
+    <div class="command-row">
+     <span>root@nexus:~$</span>
+     <input id="mainInput" placeholder="Enter command..." autocomplete="off" spellcheck="false">
+     <button id="runMain">EXECUTE</button>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head"><h3>QUICK OPERATIONS</h3><span class="tag">LIVE TOOLS</span></div>
+    <div class="quick-grid">
+     <button class="quick" data-cmd="myip"><b>◎</b>My public IP</button>
+     <button class="quick" data-cmd="dns google.com"><b>⌁</b>DNS lookup</button>
+     <button class="quick" data-cmd="iplookup 8.8.8.8"><b>◈</b>IP investigation</button>
+     <button class="quick" data-cmd="domain google.com"><b>◉</b>Domain analysis</button>
+     <button class="quick" data-cmd="ping google.com"><b>⌗</b>Latency test</button>
+     <button class="quick" data-cmd="whoami"><b>⌘</b>Browser details</button>
+     <button class="quick" data-cmd="network"><b>▤</b>Network status</button>
+     <button class="quick" data-cmd="help"><b>?</b>Command guide</button>
+    </div>
+   </div>
+  </section>
+
+  <section id="terminal" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>FULL COMMAND TERMINAL</h3><span class="tag">NEXUS SHELL</span></div>
+    <div class="terminal" id="fullTerminal" style="min-height:400px">
+     <div class="line success">NEXUS SHELL READY.</div>
+     <div class="line system">Type help to list commands.</div>
+    </div>
+    <div class="command-row">
+     <span>root@nexus:~$</span>
+     <input id="fullInput" placeholder="Type a command..." autocomplete="off">
+     <button id="runFull">RUN</button>
+    </div>
+   </div>
+  </section>
+
+  <section id="ip" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>IP ADDRESS INTELLIGENCE</h3><span class="tag">IPAPI LOOKUP</span></div>
+    <div class="field">
+     <input id="ipInput" placeholder="Enter IP address (e.g. 8.8.8.8)">
+     <button id="ipButton">INVESTIGATE</button>
+    </div>
+    <div class="results" id="ipResults"><div class="empty">Enter an IP address to retrieve intelligence.</div></div>
+   </div>
+  </section>
+
+  <section id="dns" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>DNS RECORD INTELLIGENCE</h3><span class="tag">DNS OVER HTTPS</span></div>
+    <div class="field">
+     <input id="dnsInput" placeholder="Enter domain (e.g. example.com)">
+     <button id="dnsButton">RESOLVE</button>
+    </div>
+    <div id="dnsResults" class="empty">DNS records will appear here.</div>
+   </div>
+  </section>
+
+  <section id="domain" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>DOMAIN INTELLIGENCE</h3><span class="tag">PUBLIC DATA</span></div>
+    <div class="field">
+     <input id="domainInput" placeholder="Enter domain (e.g. example.com)">
+     <button id="domainButton">ANALYZE</button>
+    </div>
+    <div id="domainResults" class="results"><div class="empty">Enter a domain to begin analysis.</div></div>
+   </div>
+  </section>
+
+  <section id="network" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>NETWORK MONITOR</h3><span class="tag">BROWSER TELEMETRY</span></div>
+    <div class="results" id="networkResults"></div>
+    <button class="action" id="networkRefresh">REFRESH NETWORK CHECK</button>
+    <div class="toast">Latency measures an HTTPS request from this browser. It is not a raw ICMP ping.</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>CONNECTIVITY TEST</h3></div>
+    <div class="field">
+     <input id="pingInput" placeholder="Enter a hostname (e.g. google.com)">
+     <button id="pingButton">TEST</button>
+    </div>
+    <div id="pingResults" class="empty">Run a connectivity test.</div>
+   </div>
+  </section>
+
+  <section id="history" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>INVESTIGATION LOG</h3><button class="action" id="clearHistory">CLEAR HISTORY</button></div>
+    <div id="historyResults" class="empty">No investigations yet.</div>
+    <button class="action" id="exportHistory">EXPORT JSON REPORT</button>
+   </div>
+  </section>
+
+  <section id="about" class="tool-view">
+   <div class="panel">
+    <div class="panel-head"><h3>SYSTEM INFORMATION</h3><span class="tag">VERSION 1.0</span></div>
+    <div class="results" id="aboutResults"></div>
+   </div>
+   <div class="panel">
+    <h3 style="font-size:11px">CAPABILITIES & LIMITATIONS</h3>
+    <pre class="raw">[AVAILABLE]
++ Public IP identification
++ IP geolocation and ASN information
++ DNS A / AAAA / MX / NS / TXT / CAA
++ Domain DNS analysis
++ HTTPS connectivity checks
++ Browser and device information
++ Investigation logs and JSON reports
+
+[BROWSER RESTRICTIONS]
+- Cannot read private network interfaces
+- Cannot run native TCP/UDP port scans
+- Cannot execute native traceroute
+- Cannot access arbitrary remote server headers
+- IP geolocation is approximate, not GPS
+- Third-party API availability and CORS policies
+  can affect individual investigations.
+
+NEXUS is a browser-based research tool.
+It is not a penetration-testing framework.</pre>
+   </div>
+  </section>
+ </main>
+</div>
+
+<footer class="footer">
+ <span>NEXUS CYBER INTELLIGENCE // v1.0.0</span>
+ <span>PUBLIC INFORMATION • AUTHORIZED USE ONLY</span>
+</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const historyLog = [];
+let publicInfo = null;
+
+const titles = {
+ dashboard:"Command Center",terminal:"Command Terminal",
+ ip:"IP Intelligence",dns:"DNS Intelligence",
+ domain:"Domain Analyzer",network:"Network Monitor",
+ history:"Investigation History",about:"System Information"
+};
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function validDomain(value){
+ const s=value.trim().replace(/\.$/,"");
+ if(!s || s.length>253 || s.includes("://") || s.includes("/") || s.includes("@")) return false;
+ return /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/.test(s);
+}
+
+function validIP(ip){
+ const s=ip.trim();
+ if(s.includes(":")){
+  return /^[0-9a-fA-F:]+$/.test(s) && s.includes(":") && s.length<=45;
+ }
+ const p=s.split(".");
+ return p.length===4 && p.every(x=>/^\d{1,3}$/.test(x)&&Number(x)<=255);
+}
+
+function addLine(text,type="info",target="mainTerminal"){
+ const box=$(target);
+ const line=document.createElement("div");
+ line.className="line "+type;
+ line.textContent=text;
+ box.appendChild(line);
+ box.scrollTop=box.scrollHeight;
+}
+
+function logEvent(command,status,detail=""){
+ historyLog.unshift({
+  time:new Date().toISOString(),command,status,detail
+ });
+ updateCounts();
+}
+
+function updateCounts(){
+ $("dashCount").textContent=historyLog.length;
+ renderHistory();
+}
+
+function renderHistory(){
+ if(!historyLog.length){
+  $("historyResults").innerHTML='<div class="empty">No investigations yet.</div>';
+  return;
+ }
+ $("historyResults").innerHTML=`
+ <table class="table"><thead><tr><th>TIME</th><th>COMMAND</th><th>STATUS</th><th>DETAIL</th></tr></thead>
+ <tbody>${historyLog.map(h=>`<tr>
+ <td>${escapeHTML(new Date(h.time).toLocaleTimeString())}</td>
+ <td>${escapeHTML(h.command)}</td>
+ <td>${escapeHTML(h.status)}</td>
+ <td>${escapeHTML(h.detail)}</td>
+ </tr>`).join("")}</tbody></table>`;
+}
+
+function resultsHTML(items){
+ return items.map(([label,value])=>`
+ <div class="result"><small>${escapeHTML(label)}</small>
+ <strong>${escapeHTML(value || "Not available")}</strong></div>
+ `).join("");
+}
+
+function setView(view){
+ document.querySelectorAll(".tool-view").forEach(v=>v.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(v=>v.classList.toggle("active",v.dataset.view===view));
+ $(view).classList.add("active");
+ $("pageTitle").textContent=titles[view];
+}
+
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",()=>setView(btn.dataset.view));
+});
+
+function setBusy(button,busy){
+ button.disabled=busy;
+ button.textContent=busy?"WORKING...":button.dataset.original;
+}
+
+async function fetchJSON(url,timeout=12000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{signal:controller.signal,cache:"no-store"});
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+
+async function getIP(ip){
+ const url=ip
+ ?`https://ipapi.co/${encodeURIComponent(ip)}/json/`
+ :"https://ipapi.co/json/";
+ const data=await fetchJSON(url);
+ if(data.error) throw new Error(data.reason||"IP lookup failed");
+ return data;
+}
+
+function showIP(data,target="ipResults"){
+ const fields=[
+  ["IP ADDRESS",data.ip],
+  ["VERSION",data.version],
+  ["CITY",data.city],
+  ["REGION",data.region],
+  ["COUNTRY",data.country_name],
+  ["POSTAL CODE",data.postal],
+  ["CONTINENT",data.continent_code],
+  ["ISP / ORGANIZATION",data.org],
+  ["ASN",data.asn],
+  ["TIMEZONE",data.timezone],
+  ["LATITUDE",data.latitude],
+  ["LONGITUDE",data.longitude]
+ ];
+ $(target).innerHTML=resultsHTML(fields);
+}
+
+async function ipLookup(ip){
+ if(ip && !validIP(ip)) throw new Error("Invalid IP address format.");
+ const data=await getIP(ip);
+ showIP(data);
+ logEvent(ip?"iplookup "+ip:"myip","SUCCESS",data.ip||"IP found");
+ return data;
+}
+
+async function loadMyIP(){
+ try{
+  const data=await getIP();
+  publicInfo=data;
+  $("dashIP").textContent=data.ip||"UNKNOWN";
+  $("dashLocation").textContent=data.city||data.country_name||"UNKNOWN";
+  $("dashStatus").textContent="ONLINE";
+  return data;
+ }catch(e){
+  $("dashIP").textContent="UNAVAILABLE";
+  $("dashStatus").textContent="UNKNOWN";
+  $("dashLocation").textContent="UNKNOWN";
+  addLine("Public IP service unavailable: "+e.message,"warning");
+ }
+}
+
+const recordTypes=["A","AAAA","MX","NS","TXT","CAA"];
+
+async function dnsQuery(domain,type){
+ const url="https://dns.google/resolve?name="+encodeURIComponent(domain)+"&type="+type;
+ return fetchJSON(url);
+}
+
+async function dnsLookup(domain,show=true){
+ domain=domain.trim().replace(/^https?:\/\//,"").split("/")[0];
+ if(!validDomain(domain)) throw new Error("Enter a valid domain name.");
+ const output=[];
+ for(const type of recordTypes){
+  try{
+   const data=await dnsQuery(domain,type);
+   output.push({type,status:data.Status,answers:data.Answer||[]});
+  }catch(e){
+   output.push({type,status:"ERROR",answers:[],error:e.message});
+  }
+ }
+ const count=output.reduce((n,x)=>n+x.answers.length,0);
+ if(show){
+  $("dnsResults").innerHTML=output.map(group=>`
+  <div class="panel" style="margin-top:9px">
+   <div class="panel-head"><h3>${escapeHTML(group.type)} RECORDS</h3>
+   <span class="tag">${group.answers.length} FOUND</span></div>
+   ${group.answers.length
+   ?`<table class="table"><thead><tr><th>NAME</th><th>VALUE</th></tr></thead><tbody>
+   ${group.answers.map(a=>`<tr><td>${escapeHTML(a.name)}</td><td>${escapeHTML(a.data)}</td></tr>`).join("")}
+   </tbody></table>`
+   :`<div class="empty">${group.error?escapeHTML(group.error):"No records returned."}</div>`}
+  </div>`).join("");
+ }
+ logEvent("dns "+domain,"SUCCESS",count+" records returned");
+ return output;
+}
+
+async function domainAnalyze(domain){
+ domain=domain.trim().replace(/^https?:\/\//,"").split("/")[0];
+ if(!validDomain(domain)) throw new Error("Enter a valid domain name.");
+ $("domainResults").innerHTML='<div class="empty">Gathering public DNS intelligence...</div>';
+ const types=["A","AAAA","MX","NS","TXT","CAA"];
+ const data=await Promise.all(types.map(async type=>{
+  try{return {type,...await dnsQuery(domain,type)}}
+  catch(e){return {type,error:e.message,Answer:[]}}
+ }));
+ const count=data.reduce((n,x)=>n+(x.Answer||[]).length,0);
+ const a=data.find(x=>x.type==="A");
+ const mx=data.find(x=>x.type==="MX");
+ const ns=data.find(x=>x.type==="NS");
+ const txt=data.find(x=>x.type==="TXT");
+ $("domainResults").innerHTML=resultsHTML([
+  ["DOMAIN",domain],
+  ["A RECORDS",(a?.Answer||[]).map(x=>x.data).join(", ")||"None found"],
+  ["MAIL SERVERS",(mx?.Answer||[]).map(x=>x.data).join(", ")||"None found"],
+  ["NAME SERVERS",(ns?.Answer||[]).map(x=>x.data).join(", ")||"None found"],
+  ["TXT RECORD COUNT",(txt?.Answer||[]).length],
+  ["TOTAL RECORDS",count],
+  ["DNS QUERY STATUS",count?"Records found":"No records returned"],
+  ["DNSSEC FLAG",data.some(x=>x.AD)?"Authenticated":"Not established"]
+ ]);
+ logEvent("domain "+domain,"SUCCESS",count+" DNS records");
+ return data;
+}
+
+async function latencyTest(host){
+ host=host.trim().replace(/^https?:\/\//,"").split("/")[0];
+ if(!validDomain(host)) throw new Error("Enter a valid hostname.");
+ const url="https://dns.google/resolve?name="+encodeURIComponent(host)+"&type=A";
+ const start=performance.now();
+ const response=await fetch(url,{cache:"no-store"});
+ const elapsed=Math.round(performance.now()-start);
+ if(!response.ok) throw new Error("DNS endpoint returned HTTP "+response.status);
+ const data=await response.json();
+ return {host,elapsed,answers:data.Answer||[],status:data.Status};
+}
+
+async function checkNetwork(){
+ $("networkResults").innerHTML=resultsHTML([
+  ["CONNECTION",navigator.onLine?"ONLINE":"OFFLINE"],
+  ["BROWSER",navigator.userAgent],
+  ["LANGUAGE",navigator.language],
+  ["PLATFORM",navigator.platform||"Not exposed"],
+  ["COOKIES",navigator.cookieEnabled?"ENABLED":"DISABLED"],
+  ["HARDWARE THREADS",navigator.hardwareConcurrency||"Not exposed"],
+  ["SCREEN",screen.width+" × "+screen.height],
+  ["TIMEZONE",Intl.DateTimeFormat().resolvedOptions().timeZone]
+ ]);
+ try{
+  const r=await latencyTest("google.com");
+  $("networkResults").innerHTML+=resultsHTML([
+   ["DNS HTTPS LATENCY",r.elapsed+" ms"],
+   ["GOOGLE DNS STATUS",r.status===0?"NOERROR":"DNS STATUS "+r.status]
+  ]);
+ }catch(e){
+  $("networkResults").innerHTML+=resultsHTML([["CONNECTIVITY TEST",e.message]]);
+ }
+}
+
+function whoami(){
+ return [
+  "BROWSER: "+navigator.userAgent,
+  "LANGUAGE: "+navigator.language,
+  "PLATFORM: "+(navigator.platform||"Restricted"),
+  "SCREEN: "+screen.width+"x"+screen.height,
+  "TIMEZONE: "+Intl.DateTimeFormat().resolvedOptions().timeZone,
+  "ONLINE: "+navigator.onLine,
+  "COOKIES: "+navigator.cookieEnabled
+ ];
+}
+
+const helpText=[
+ "AVAILABLE NEXUS COMMANDS",
+ "--------------------------------------",
+ "help                  Show commands",
+ "myip                  Detect public IP",
+ "iplookup <IP>         Investigate an IP",
+ "dns <domain>          Query DNS records",
+ "domain <domain>       Analyze domain DNS",
+ "ping <domain>         HTTPS DNS latency test",
+ "network               Browser/network info",
+ "whoami                Browser information",
+ "history               Investigation history",
+ "clear                 Clear terminal",
+ "time                  Display local time",
+ "about                 System information",
+ "--------------------------------------",
+ "Example: iplookup 8.8.8.8",
+ "Example: dns google.com",
+ "Example: domain example.com"
+];
+
+async function runCommand(command,target="mainTerminal"){
+ const parts=command.trim().split(/\s+/);
+ const cmd=(parts[0]||"").toLowerCase();
+ const arg=parts[1];
+ if(!cmd)return;
+ addLine("root@nexus:~$ "+command,"success",target);
+ try{
+  switch(cmd){
+   case "help":
+    helpText.forEach(x=>addLine(x,"info",target));break;
+   case "clear":
+    $(target).innerHTML="";break;
+   case "time":
+    addLine(new Date().toString(),"info",target);break;
+   case "about":
+    addLine("NEXUS CYBER INTELLIGENCE v1.0 | Browser-based OSINT workstation","info",target);break;
+   case "whoami":
+    whoami().forEach(x=>addLine(x,"info",target));break;
+   case "myip":{
+    addLine("Requesting public IP intelligence...","system",target);
+    const d=await getIP();
+    addLine("PUBLIC IP: "+d.ip,"success",target);
+    addLine("LOCATION: "+[d.city,d.region,d.country_name].filter(Boolean).join(", "),"info",target);
+    addLine("ISP: "+(d.org||"Unavailable"),"info",target);
+    logEvent("myip","SUCCESS",d.ip);
+    break;
+   }
+   case "iplookup":{
+    if(!arg)throw new Error("Usage: iplookup 8.8.8.8");
+    addLine("Investigating "+arg+"...","system",target);
+    const d=await getIP(arg);
+    ["IP: "+d.ip,"CITY: "+d.city,"REGION: "+d.region,
+     "COUNTRY: "+d.country_name,"ISP: "+d.org,"ASN: "+d.asn,
+     "TIMEZONE: "+d.timezone,"COORDINATES: "+d.latitude+", "+d.longitude]
+     .forEach(x=>addLine(x,"info",target));
+    logEvent("iplookup "+arg,"SUCCESS",d.ip);
+    break;
+   }
+   case "dns":{
+    if(!arg)throw new Error("Usage: dns example.com");
+    addLine("Querying public DNS resolver...","system",target);
+    const records=await dnsLookup(arg,false);
+    records.forEach(group=>{
+     addLine(group.type+": "+(group.answers.map(a=>a.data).join(" | ")||"No records"),"info",target);
+    });
+    break;
+   }
+   case "domain":{
+    if(!arg)throw new Error("Usage: domain example.com");
+    const records=await domainAnalyze(arg);
+    records.forEach(group=>addLine(group.type+": "+(group.Answer||[]).length+" records","info",target));
+    break;
+   }
+   case "ping":{
+    if(!arg)throw new Error("Usage: ping google.com");
+    addLine("Testing HTTPS DNS resolution for "+arg+"...","system",target);
+    const r=await latencyTest(arg);
+    addLine("RESPONSE: "+r.elapsed+" ms","success",target);
+    addLine("DNS STATUS: "+r.status,"info",target);
+    addLine("RECORDS: "+r.answers.length,"info",target);
+    logEvent("ping "+arg,"SUCCESS",r.elapsed+" ms");
+    break;
+   }
+   case "network":
+    addLine("ONLINE: "+navigator.onLine,"info",target);
+    addLine("CONNECTION TYPE: "+(navigator.connection?.effectiveType||"Not exposed"),"info",target);
+    addLine("DOWNLINK: "+(navigator.connection?.downlink||"Not exposed"),"info",target);
+    break;
+   case "history":
+    historyLog.slice(0,15).forEach(h=>addLine(h.time+" | "+h.command+" | "+h.status,"info",target));
+    if(!historyLog.length)addLine("No history available.","system",target);
+    break;
+   default:throw new Error("Unknown command. Type help.");
+  }
+ }catch(e){
+  addLine("ERROR: "+e.message,"error",target);
+  logEvent(command,"ERROR",e.message);
+ }
+}
+
+function bindCommand(inputId,buttonId,target){
+ const input=$(inputId);
+ const button=$(buttonId);
+ button.addEventListener("click",()=>{
+  const command=input.value.trim();
+  if(!command)return;
+  input.value="";
+  runCommand(command,target);
+ });
+ input.addEventListener("keydown",e=>{
+  if(e.key==="Enter")button.click();
+ });
+}
+
+bindCommand("mainInput","runMain","mainTerminal");
+bindCommand("fullInput","runFull","fullTerminal");
+
+document.querySelectorAll("[data-cmd]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  setView("terminal");
+  $("fullInput").value=btn.dataset.cmd;
+  $("runFull").click();
+ });
+});
+
+function bindTool(inputId,buttonId,fn){
+ const input=$(inputId),button=$(buttonId);
+ button.dataset.original=button.textContent;
+ button.addEventListener("click",async()=>{
+  const value=input.value.trim();
+  if(!value)return;
+  setBusy(button,true);
+  try{await fn(value)}
+  catch(e){
+   const resultId={ip:"ipResults",dns:"dnsResults",domain:"domainResults",ping:"pingResults"}[inputId.replace("Input","")];
+   if(resultId)$(resultId).innerHTML='<div class="toast">ERROR: '+escapeHTML(e.message)+'</div>';
+   logEvent(inputId+" "+value,"ERROR",e.message);
+  }finally{setBusy(button,false)}
+ });
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")button.click()});
+}
+
+bindTool("ipInput","ipButton",async value=>{
+ const d=await ipLookup(value);
+ $("ipResults").dataset.ip=d.ip;
+});
+
+bindTool("dnsInput","dnsButton",dnsLookup);
+bindTool("domainInput","domainButton",domainAnalyze);
+
+bindTool("pingInput","pingButton",async value=>{
+ $("pingResults").innerHTML='<div class="empty">Testing...</div>';
+ const r=await latencyTest(value);
+ $("pingResults").innerHTML=resultsHTML([
+  ["HOST",r.host],
+  ["HTTPS DNS LATENCY",r.elapsed+" ms"],
+  ["DNS STATUS",r.status],
+  ["ANSWER COUNT",r.answers.length],
+  ["RESOLVED ADDRESSES",r.answers.map(a=>a.data).join(", ")||"None"]
+ ]);
+ logEvent("ping "+value,"SUCCESS",r.elapsed+" ms");
+});
+
+$("networkRefresh").addEventListener("click",checkNetwork);
+$("clearHistory").addEventListener("click",()=>{
+ historyLog.length=0;
+ updateCounts();
+});
+$("exportHistory").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify({
+  application:"NEXUS Cyber Intelligence",
+  version:"1.0",
+  exportedAt:new Date().toISOString(),
+  investigations:historyLog
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="nexus-investigation-report.json";
+ a.click();URL.revokeObjectURL(url);
+});
+
+function updateClock(){
+ $("clock").textContent=new Date().toLocaleTimeString();
+}
+
+$("aboutResults").innerHTML=resultsHTML([
+ ["APPLICATION","NEXUS Cyber Intelligence"],
+ ["VERSION","1.0.0"],
+ ["ENVIRONMENT","Browser"],
+ ["ENGINE","JavaScript"],
+ ["PUBLIC IP PROVIDER","ipapi.co"],
+ ["DNS PROVIDER","Google Public DNS"],
+ ["STORAGE","Session memory only"],
+ ["REPORT FORMAT","JSON"],
+ ["SECURITY","HTTPS API requests"]
+]);
+
+updateClock();
+setInterval(updateClock,1000);
+loadMyIP();
+checkNetwork();
+</script>
+</body>
+</html>
